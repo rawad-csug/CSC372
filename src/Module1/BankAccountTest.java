@@ -46,6 +46,15 @@ public class BankAccountTest {
         invalid.processWithdrawal(0);
         invalid.processWithdrawal(-15.00);
         invalid.displayAccount();
+
+        // IMPROVED: Test 6 - calling withdrawal() directly on a CheckingAccount, even through
+        // a BankAccount reference, still charges the $30 overdraft fee.
+        // Expected: $60.00 - $100.00 - $30.00 fee = -$70.00
+        printHeader("Test 6: Direct withdrawal() call still charges the overdraft fee");
+        BankAccount direct = new CheckingAccount("Alex", "Kim", 2004, 1.50);
+        direct.deposit(60.00);
+        direct.withdrawal(100.00);
+        ((CheckingAccount) direct).displayAccount();
     }
 
     private static void printHeader(String title) {
