@@ -2,13 +2,9 @@ package Module3;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -18,6 +14,7 @@ import java.util.Random;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -28,7 +25,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * CSC372 Module 3 - Creating a User Interface
- * A Swing window with a top menu bar holding four options:
+ * A Swing window with an "Options" menu on the top menu bar holding four options:
  *   1. Print the current date and time in the text box
  *   2. Write the text box contents to log.txt
  *   3. Change the frame background to a random hue of green
@@ -132,36 +129,21 @@ public class MenuInterface extends JFrame implements ActionListener {
         return String.format("#%02X%02X%02X", color.getRed(), color.getGreen(), color.getBlue());
     }
 
-    // Places all four menu items directly on the top bar, side by side
+    // IMPROVED: the four menu items now sit inside an "Options" JMenu on the menu bar,
+    // the standard Swing setup, instead of being placed directly on the bar. The extra
+    // mouse listeners and manual size math were removed because JMenu handles
+    // hover highlighting and sizing on its own.
+    // Builds the menu bar with one "Options" menu that holds all four items
     private void buildMenu() {
         JMenuBar menuBar = new JMenuBar();
+        JMenu optionsMenu = new JMenu("Options");
         JMenuItem[] items = {dateTimeItem, saveLogItem, greenItem, exitItem};
         for (JMenuItem item : items) {
             item.addActionListener(this);
             item.setFont(item.getFont().deriveFont(Font.BOLD, 14f));
-            item.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-
-            // Size each item to its own label so nothing is clipped or stretched
-            FontMetrics metrics = item.getFontMetrics(item.getFont());
-            Dimension size = new Dimension(metrics.stringWidth(item.getText()) + 32,
-                    metrics.getHeight() + 20);
-            item.setPreferredSize(size);
-            item.setMaximumSize(size);
-
-            // Highlight an item while the mouse is over it
-            item.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    item.getModel().setArmed(true);
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    item.getModel().setArmed(false);
-                }
-            });
-            menuBar.add(item);
+            optionsMenu.add(item);
         }
+        menuBar.add(optionsMenu);
         setJMenuBar(menuBar);
     }
 
