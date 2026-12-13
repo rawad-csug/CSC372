@@ -15,12 +15,13 @@ public class CheckingAccount extends BankAccount {
         this.interestRate = interestRate;
     }
 
-    public double getInterestRate() {
-        return interestRate;
-    }
-
-    public void setInterestRate(double interestRate) {
-        this.interestRate = interestRate;
+    // IMPROVED: withdrawal() is now overridden so every checking withdrawal goes through
+    // processWithdrawal(). Code can no longer call the inherited withdrawal() to overdraw
+    // the account without paying the overdraft fee.
+    /** Routes any direct withdrawal through the overdraft rules. */
+    @Override
+    public void withdrawal(double amount) {
+        processWithdrawal(amount);
     }
 
     /**
@@ -35,16 +36,26 @@ public class CheckingAccount extends BankAccount {
         }
 
         boolean overdraft = amount > getBalance();
-        withdrawal(amount);
+        // IMPROVED: calls super.withdrawal() to change the balance, so the overridden
+        // withdrawal() above doesn't loop back into this method.
+        super.withdrawal(amount);
 
         if (overdraft) {
-            withdrawal(OVERDRAFT_FEE);
+            super.withdrawal(OVERDRAFT_FEE);
             System.out.println("Overdraft: a " + formatCurrency(OVERDRAFT_FEE) + " fee has been assessed.");
             System.out.println("New balance (including fee): " + formatCurrency(getBalance()));
         } else {
             System.out.println("Withdrew " + formatCurrency(amount)
                     + ". New balance: " + formatCurrency(getBalance()));
         }
+    }
+
+    public double getInterestRate() {
+        return interestRate;
+    }
+
+    public void setInterestRate(double interestRate) {
+        this.interestRate = interestRate;
     }
 
     /** Displays all superclass attributes plus the interest rate. */
