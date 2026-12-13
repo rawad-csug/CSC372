@@ -19,9 +19,9 @@ import java.text.NumberFormat;
 /**
  * CSC372-1 - Module 2 Critical Thinking
  * A simple GUI that collects a starting balance, lets the user deposit
- * and withdraw funds, displays the balance in a JPanel when the
- * Show Balance button is selected, and shows the remaining balance
- * before the program exits.
+ * and withdraw funds, displays the balance in a JPanel (updated after
+ * every deposit or withdrawal and when the Show Balance button is
+ * selected), and shows the remaining balance before the program exits.
  */
 public class BankBalanceGUI extends JFrame implements ActionListener {
 
@@ -79,7 +79,7 @@ public class BankBalanceGUI extends JFrame implements ActionListener {
     public void actionPerformed(ActionEvent event) {
         Object source = event.getSource();
         if (source == showBalanceButton) {
-            balanceLabel.setText("Current Balance: " + CURRENCY.format(account.getBalance()));
+            updateBalanceLabel();
         } else if (source == exitButton) {
             exitApplication();
         } else {
@@ -97,6 +97,9 @@ public class BankBalanceGUI extends JFrame implements ActionListener {
                 account.withdraw(amount);
             }
             statusLabel.setText((isDeposit ? "Deposited " : "Withdrew ") + CURRENCY.format(amount) + ".");
+            // IMPROVED: the balance display refreshes right after each deposit or withdrawal,
+            // so the user doesn't have to click Show Balance to see the new amount.
+            updateBalanceLabel();
             amountField.setText("");
         } catch (NumberFormatException e) {
             showError("Please enter a valid numeric amount.");
@@ -104,6 +107,13 @@ public class BankBalanceGUI extends JFrame implements ActionListener {
             showError(e.getMessage());
         }
         amountField.requestFocusInWindow();
+    }
+
+    // IMPROVED: one shared method updates the balance label. It's used by the Show Balance
+    // button and after every successful deposit or withdrawal.
+    /** Shows the current account balance in the balance panel. */
+    private void updateBalanceLabel() {
+        balanceLabel.setText("Current Balance: " + CURRENCY.format(account.getBalance()));
     }
 
     /** Displays the remaining balance, then closes the program. */
