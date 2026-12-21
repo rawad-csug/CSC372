@@ -56,6 +56,21 @@ public class RecursiveProduct {
         }
     }
 
+    /** Keeps asking until the user answers y/yes or n/no. Returns true for yes. */
+    private static boolean askToContinue(Scanner input) {
+        while (true) {
+            System.out.print("\nCalculate another product? (y/n): ");
+            String answer = input.nextLine().trim().toLowerCase();
+            if (answer.equals("y") || answer.equals("yes")) {
+                return true;
+            }
+            if (answer.equals("n") || answer.equals("no")) {
+                return false;
+            }
+            System.out.println("  Please enter y or n.");
+        }
+    }
+
     /** Shows whole numbers without ".0" and trims extra decimal places. */
     private static String format(double value) {
         return new BigDecimal(value).setScale(6, RoundingMode.HALF_UP)
@@ -66,7 +81,7 @@ public class RecursiveProduct {
         Scanner input = new Scanner(System.in);
         System.out.println("=== Recursive Product of Five Numbers ===");
 
-        String again;
+        boolean again;
         do {
             double[] numbers = new double[COUNT];
             readNumbers(input, numbers, 0);
@@ -77,10 +92,9 @@ public class RecursiveProduct {
             }
             System.out.println("Product: " + expression + " = " + format(product(numbers, 0)));
 
-            System.out.print("\nCalculate another product? (y/n): ");
-            again = input.nextLine().trim();
+            again = askToContinue(input);
             System.out.println();
-        } while (again.equalsIgnoreCase("y"));
+        } while (again);
 
         System.out.println("Thank you for using the Recursive Product program. Goodbye!");
         input.close();
